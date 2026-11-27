@@ -1,1 +1,68 @@
-<!doctype html><html><body style="background:#0a1428;color:#fff;font-family:sans-serif"><h1>deploy check</h1></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>廖永安教授学术研究画像 · 3D 词云</title>
+<meta name="description" content="基于 IMA 知识库「廖永安教授学术作品知识库」201 项成果生成的三个版本 3D 学术画像词云。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<canvas id="dust"></canvas>
+<div id="stage"></div>
+<canvas id="wires"></canvas>
+
+<header class="hd">
+  <div class="hd-l">
+    <div class="eyebrow">IMA KNOWLEDGE BASE · ACADEMIC PORTRAIT</div>
+    <h1>廖永安教授学术研究画像</h1>
+    <div class="sub"><b>201</b> 项成果 · <b>89</b> 个关键词 · <b>6</b> 大主题 ·
+      <span id="vdesc"></span></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-v="1"><b>Ⅰ</b><span>星云球</span></button>
+    <button class="tab" data-v="2"><b>Ⅱ</b><span>层叠云图</span></button>
+    <button class="tab" data-v="3"><b>Ⅲ</b><span>主题星群</span></button>
+  </nav>
+</header>
+
+<div class="legend" id="legend"><span class="cap">主题</span></div>
+
+<div class="hud">
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg>
+    <input id="q" type="search" placeholder="检索关键词…" autocomplete="off" spellcheck="false">
+  </div>
+  <button class="btn on" id="auto"><span class="dot"></span>自动旋转</button>
+  <button class="btn" id="reset">重置视角</button>
+</div>
+
+<div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 悬停查看 · 点击展开成果</div>
+
+<aside class="panel" id="panel">
+  <div class="p-top">
+    <div class="p-theme" id="pTheme"><i></i><span></span></div>
+    <button class="x" id="pClose">×</button>
+  </div>
+  <h3 class="p-name" id="pName">—</h3>
+  <div class="p-meta" id="pMeta"></div>
+  <div class="p-label">代表性成果</div>
+  <ul class="p-list" id="pList"></ul>
+  <div class="p-foot">字号表示该关键词在 201 项成果中的关联热度；篇数为标题命中数。</div>
+</aside>
+
+<div class="tip" id="tip" style="position:fixed;z-index:24;pointer-events:none;opacity:0;
+  transform:translateY(6px);transition:opacity .18s,transform .18s;
+  background:rgba(8,16,30,.92);border:1px solid rgba(150,190,240,.28);border-radius:10px;
+  padding:8px 11px;backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.5);max-width:260px">
+  <div id="tipName" style="font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.2"></div>
+  <div id="tipMeta" style="font-size:11px;color:#8ba3c7;margin-top:4px;line-height:1.5"></div>
+</div>
+
+<script src="./data.js"></script>
+<script src="./app1.js"></script>
+<script src="./app2.js"></script>
+<script src="./app3.js"></script>
+</body>
+</html>
