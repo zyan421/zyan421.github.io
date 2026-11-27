@@ -6,7 +6,6 @@ function build(){
   if(VW<=1)return;
   const words=WORDS.map((w,i)=>({kind:'word',i,name:w.name,w:w.w,c:w.c,n:w.n,s:w.s}));
 
-  // 排名决定壳层与字号梓度：越靠里的壳层字号略收，避免中景抢前景
   const ranked=words.slice().sort((a,b)=>b.w-a.w||b.name.length-a.name.length);
   const seen={};
   ranked.forEach((wd,i)=>{
@@ -179,3 +178,52 @@ function unselect(){
   applyDim();
 }
 
+/* ============================================================
+   渲染
+   ============================================================ */
+let lastT=0;
+function frame(t){
+  const dt=Math.min(40,t-lastT||16);lastT=t;
+  if(!S.built){requestAnimationFrame(frame);return;}
+  const M=metrics();
+
+  if(S.auto&&!S.drag&&!S.hover&&!S.sel&&S.v!==2){
+    S.rotY+=0.00022*dt;
+  }
+  if(!S.drag){
+    S.rotY+=S.vy;S.vy*=.94;
+    S.rotX+=S.vx;S.vx*=.94;
+    S.rotX=clamp(S.rotX,-1.15,1.15);
+  }
+  if(S.v===2){
+    S.rotY=clamp(S.rotY,-0.52,0.52);
+    S.rotX=clamp(S.rotX,-0.34,0.34);
+    for(let i=0;i<S.items.length;i++){
+      const it=S.items[i];
+      if(it.z0!=null)it.p[2]=it.z0+Math.sin(t*0.0009+it.phase)*M.R*0.035;
+    }
+  }
+
+  const items=S.items;
+  for(let i=0;i<items.length;i++){
+    const wd=items[i];
+    if(!wd.p)continue;
+    const pr=project(wd.p,M);
+    const depth=(pr.z/M.R);
+    const tt=clamp((depth+1)/2,0,1);
+    const baseOp=wd.kind==='hub'?.95:.26+.74*Math.pow(tt,1.5);
+    const dim=dimFactor(wd);
+    const boost=(S.hover===wd?1.14:1)*(S.sel===wd?1.22:1);
+    const k=pr.k*boost;
+    wd.el.style.transform='translate3d('+pr.x.toFixed(1)+'px,'+pr.y.toFixed(1)+'px,0) translate(-50%,-50%) scale('+k.toFixed(3)+')';
+    wd.el.style.opacity=(baseOp*dim).toFixed(3);
+    wd.el.style.zIndex=(S.hover===wd||S.sel===wd)?9500:Math.round(3000+pr.z*3);
+    const blur=depth<0?Math.min(1.7,(-depth)*2.1):0;
+    wd.el.style.filter=blur>.25?'blur('+blur.toFixed(2)+'px)':'none';
+    wd.el.classList.toggle('front',depth>.2);
+  }
+
+  drawWires(M);
+  drawDust(t,dt);
+  requestAnimationFrame(frame);
+}
