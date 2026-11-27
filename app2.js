@@ -6,6 +6,7 @@ function build(){
   if(VW<=1)return;
   const words=WORDS.map((w,i)=>({kind:'word',i,name:w.name,w:w.w,c:w.c,n:w.n,s:w.s}));
 
+  // 排名决定壳层与字号梯度：越靠里的壳层字号略收，避免中景抢前景
   const ranked=words.slice().sort((a,b)=>b.w-a.w||b.name.length-a.name.length);
   const seen={};
   ranked.forEach((wd,i)=>{
@@ -16,7 +17,7 @@ function build(){
   });
 
   let list=words;
-  if(S.v===1)list=words.filter(w=>w.rank<54);
+  if(S.v===1)list=words.filter(w=>w.rank<46);
   if(S.v===3){
     S.exp=S.exp||{};
     THEMES.forEach((th,ti)=>{
@@ -74,7 +75,7 @@ function project(p,M){
   let z=-x0*sy+z0*cy;
   let y=y0*cx-z*sx;
   z=y0*sx+z*cx;
-  const D=M.R*(S.v===2?4.6:S.v===3?3.4:2.9);
+  const D=M.R*(S.v===2?4.6:S.v===3?3.4:3.25);
   const k=D/(D-z);
   return {x:M.cx+x*k*S.zoom,y:M.cy+y*k*S.zoom,z,k};
 }
@@ -188,7 +189,7 @@ function frame(t){
   const M=metrics();
 
   if(S.auto&&!S.drag&&!S.hover&&!S.sel&&S.v!==2){
-    S.rotY+=0.00022*dt;
+    S.rotY+=0.00022*dt;                  // 缓慢自转
   }
   if(!S.drag){
     S.rotY+=S.vy;S.vy*=.94;
@@ -209,9 +210,9 @@ function frame(t){
     const wd=items[i];
     if(!wd.p)continue;
     const pr=project(wd.p,M);
-    const depth=(pr.z/M.R);
-    const tt=clamp((depth+1)/2,0,1);
-    const baseOp=wd.kind==='hub'?.95:.26+.74*Math.pow(tt,1.5);
+    const depth=(pr.z/M.R);          // -1..1
+    const t=clamp((depth+1)/2,0,1);
+    const baseOp=wd.kind==='hub'?.95:.26+.74*Math.pow(t,1.5);
     const dim=dimFactor(wd);
     const boost=(S.hover===wd?1.14:1)*(S.sel===wd?1.22:1);
     const k=pr.k*boost;
